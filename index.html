@@ -63,12 +63,11 @@ input,select,textarea{font-size:16px}
  header,footer,#homeScreen,#modal,.print-toolbar{display:none!important}
  #printScreen{display:block!important;max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
  .print-pages{display:block!important}
- .print-page{display:block!important;width:100%;height:7.75in;max-height:7.75in;overflow:hidden;box-shadow:none!important;border:0!important;border-top:4px solid var(--gold)!important;border-radius:0!important;padding:.12in .16in!important;margin:0!important;break-after:page;page-break-after:always}
- .print-page:last-child{break-after:auto;page-break-after:auto}
+ .print-page{display:block!important;width:100%;height:auto;max-height:none;overflow:visible;box-shadow:none!important;border:0!important;border-top:4px solid var(--gold)!important;border-radius:0!important;padding:.08in .12in!important;margin:0!important;break-after:auto;page-break-after:auto}
  .print-page h2{font-size:18pt!important}.print-page h3{font-size:12pt!important}
  .print-page .subheading{font-size:9pt!important;margin:2px 0 8px!important}
  .print-table{font-size:9pt!important}
- .print-table th,.print-table td{padding:5px 5px!important}
+ .print-table th,.print-table td{padding:4px 5px!important}
  .print-page-foot{font-size:7pt!important;margin-top:5px!important}
 }
 @media(max-width:360px){
@@ -128,9 +127,8 @@ function drawPrint(){
   const ep=ethParts(date),american=date.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
   rows.push({american,ethiopian:ep.month+" "+ep.day,d1:entry.d1||"—",d2:entry.d2||"—",d3:entry.d3||"—"});
  }
- const split=Math.ceil(rows.length/2),pages=[rows.slice(0,split),rows.slice(split)];
  const titleStart=monthYear(start),titleEnd=monthYear(end);
- g("printPages").innerHTML=pages.map((page,i)=>'<article class="print-page"><h2>✦ አንቀፀ ብርሃን ቅዱስ ዑራኤል ✦</h2><h3>ANKETSE BIRHAN KIDUS URAEL EOTC</h3><div class="subheading">DEACON SCHEDULE · '+titleStart+' – '+titleEnd+'</div><table class="print-table"><thead><tr><th style="width:22%">American Date</th><th style="width:20%">የኢትዮጵያ ቀን</th><th>1st Deacon</th><th>2nd Deacon</th><th>3rd Deacon</th></tr></thead><tbody>'+page.map(r=>'<tr><td>'+r.american+'</td><td>'+r.ethiopian+'</td><td>'+r.d1+'</td><td>'+r.d2+'</td><td>'+r.d3+'</td></tr>').join("")+'</tbody></table><div class="print-page-foot">Page '+(i+1)+' of 2 · ANKETSE BIRHAN KIDUS URAEL EOTC</div></article>').join("");
+ g("printPages").innerHTML='<article class="print-page"><h2>✦ አንቀፀ ብርሃን ቅዱስ ዑራኤል ✦</h2><h3>ANKETSE BIRHAN KIDUS URAEL EOTC</h3><div class="subheading">DEACON SCHEDULE · '+titleStart+' – '+titleEnd+'</div><table class="print-table"><thead><tr><th style="width:22%">American Date</th><th style="width:20%">የኢትዮጵያ ቀን</th><th>1st Deacon</th><th>2nd Deacon</th><th>3rd Deacon</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.american+'</td><td>'+r.ethiopian+'</td><td>'+r.d1+'</td><td>'+r.d2+'</td><td>'+r.d3+'</td></tr>').join("")+'</tbody></table><div class="print-page-foot">ANKETSE BIRHAN KIDUS URAEL EOTC</div></article>';
 }
 function draw(){let year=V.getFullYear(),month=V.getMonth(),first=new Date(year,month,1),days=new Date(year,month+1,0).getDate();let firstEth=ethParts(first),lastEth=ethParts(new Date(year,month,days));let ethLabel=firstEth.month+(firstEth.month!==lastEth.month?" / "+lastEth.month:"");g("title").textContent=first.toLocaleDateString("en-US",{month:"long"})+" / "+ethLabel+" "+firstEth.year+" ዓ.ም.";let c=g("cal");c.innerHTML="";for(let i=0;i<first.getDay();i++)c.innerHTML+="<span></span>";for(let day=1;day<=days;day++){let d=new Date(year,month,day,12),k=key(d),b=document.createElement("button"),weekend=d.getDay()===0||d.getDay()===6;b.className="date "+(weekend?"weekend":"weekday")+(sel===k?" selected":"")+(S.entries[k]?" saved":"");b.innerHTML='<span>'+d.toLocaleDateString("en-US",{month:"short"})+' '+day+'</span><span class="ethnum">'+ethParts(d).month+' '+ethDay(d)+'</span>';b.title="Ethiopian: "+ethFmt.format(d);b.onclick=()=>pick(d);c.appendChild(b)}}
 window.move=n=>{V=new Date(V.getFullYear(),V.getMonth()+n,1,12);draw()};

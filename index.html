@@ -142,7 +142,15 @@ window.autoAssign=()=>{if(!sel)return g("msg").textContent="Select a date first.
 function choose(pool){let weights=pool.map(d=>1/((counts[d.name]||0)+1));let total=weights.reduce((a,b)=>a+b,0),r=Math.random()*total;for(let k=0;k<pool.length;k++){r-=weights[k];if(r<=0)return pool[k]}return pool[pool.length-1]}
 let tries=0,signature="";do{used.clear();[1,2,3].forEach(pos=>{let pool=eligible(pos).filter(d=>!used.has(d.name));if(pool.length){let pick=choose(pool);g("d"+pos).value=pick.name;used.add(pick.name)}});signature=g("d1").value+"|"+g("d2").value+"|"+g("d3").value;tries++}while(signature===last&&tries<10);g("msg").textContent="🎲 New randomized lineup ready. Click Auto Assign again for another combination, then Save to share it."};
 
-onSnapshot(doc(db,"settings","deacons"),x=>{S.deacons=x.exists()?(x.data().list||x.data().names||[]).map(d=>typeof d==="string"?{name:d,positions:[1,2,3]}:d):[];list();if(sel)pick(new Date(sel+"T12:00:00"))});
+let defaultListInitialized=false;
+onSnapshot(doc(db,"settings","deacons"),async x=>{
+ if(x.exists()){S.deacons=(x.data().list||x.data().names||[]).map(d=>typeof d==="string"?{name:d,positions:[1,2,3]}:d)}
+ else{
+  S.deacons=CHURCH_DEACONS;
+  if(admin&&!defaultListInitialized){defaultListInitialized=true;try{await setDoc(doc(db,"settings","deacons"),{list:CHURCH_DEACONS})}catch(e){g("msg").textContent="Could not initialize the deacon list. Please check your connection."}}
+ }
+ list();if(sel)pick(new Date(sel+"T12:00:00"))
+});
 onSnapshot(collection(db,"schedules"),x=>{S.entries={};x.forEach(d=>S.entries[d.id]=d.data());draw();if(sel)pick(new Date(sel+"T12:00:00"))});
 g("homeNav").onclick=()=>showScreen("home");g("printNav").onclick=()=>showScreen("print");g("backHome").onclick=()=>showScreen("home");g("printButton").onclick=()=>window.print();
 let swipeStartX=null;
